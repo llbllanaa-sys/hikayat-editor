@@ -1,0 +1,39 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>حكايات الأطفال · تعديل</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}html,body{background:#000}body{margin:0;color:#fff;font-family:-apple-system,"SF Arabic","Noto Naskh Arabic",Tahoma,sans-serif;font-size:22px;line-height:1.9;padding:20px 16px 48px}
+label{display:block;font-size:18px;color:#bbb;margin:18px 0 6px}
+input,textarea{width:100%;background:#111;color:#fff;border:1px solid #444;border-radius:12px;padding:14px;font:inherit;font-size:24px;line-height:1.9}
+input{font-weight:700}textarea{min-height:65vh;resize:vertical}
+.meta{color:#aaa;font-size:18px}.st{display:inline-block;padding:2px 10px;border-radius:8px;background:#222;color:#fff}
+button{width:100%;margin-top:24px;padding:18px;font:inherit;font-size:24px;font-weight:700;color:#000;background:#2ecc71;border:0;border-radius:14px}
+button:disabled{opacity:.6}#msg{margin-top:16px;text-align:center;font-size:22px}#form{display:none}
+</style></head><body>
+<div id="load">جاري تحميل القصة...</div>
+<div id="form">
+<div class="meta" id="meta"></div>
+<label for="t">العنوان</label><input id="t">
+<label for="b">تفاصيل القصة</label><textarea id="b"></textarea>
+<button id="go">حفظ واعتماد القصة</button><div id="msg"></div>
+</div>
+<script>
+const API="https://kdvwxrknsflljqdbzfcr.supabase.co/functions/v1/telegram-bot";
+const p=new URLSearchParams(location.search),id=p.get('id'),exp=p.get('exp'),sig=p.get('sig');
+const $=s=>document.getElementById(s);
+try{Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setBackgroundColor('#000000');Telegram.WebApp.setHeaderColor('#000000')}catch(e){}
+fetch(API+'/story?'+new URLSearchParams({id,exp,sig})).then(r=>r.json()).then(j=>{
+ if(!j.ok){$('load').textContent='❌ '+(j.error||'تعذر التحميل');return}
+ const s=j.story;$('t').value=s.arabic_title;$('b').value=s.arabic_text;
+ $('meta').innerHTML='قصة رقم '+j.n+(s.age_min?' ('+s.age_min+'–'+s.age_max+' سنة)':'')+' · الحالة: <span class="st" id="st"></span>';
+ $('st').textContent=s.status==='published'?'معتمدة':'مراجعة';
+ $('load').style.display='none';$('form').style.display='block';
+}).catch(()=>{$('load').textContent='❌ تعذر الاتصال'});
+$('go').onclick=async()=>{const t=$('t').value.trim(),b=$('b').value.trim(),msg=$('msg');
+ if(!t||!b){msg.textContent='العنوان والقصة لازم ما يكونون فاضيين';return}
+ $('go').disabled=true;msg.textContent='جاري الحفظ...';
+ try{const r=await fetch(API+'/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,exp,sig,title:t,text:b})});
+  const j=await r.json();if(j.ok){msg.textContent='✅ تم الحفظ واعتماد القصة';$('st').textContent='معتمدة';try{Telegram.WebApp.HapticFeedback.notificationOccurred('success')}catch(e){}}
+  else msg.textContent='❌ '+(j.error||'صار خطأ')}catch(e){msg.textContent='❌ تعذر الاتصال'}
+ $('go').disabled=false}
+</script></body></html>
