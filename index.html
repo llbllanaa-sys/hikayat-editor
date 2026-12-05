@@ -26,7 +26,7 @@ fetch(API+'/story?'+new URLSearchParams({id,exp,sig})).then(r=>r.json()).then(j=
  if(!j.ok){$('load').textContent='❌ '+(j.error||'تعذر التحميل');return}
  const s=j.story;$('t').value=s.arabic_title;$('b').value=s.arabic_text;
  $('meta').innerHTML='قصة رقم '+j.n+(s.age_min?' ('+s.age_min+'–'+s.age_max+' سنة)':'')+' · الحالة: <span class="st" id="st"></span>';
- $('st').textContent=s.status==='published'?'معتمدة':'مراجعة';
+ $('st').textContent=s.status==='approved'?'معتمدة':'مراجعة';
  $('load').style.display='none';$('form').style.display='block';
 }).catch(()=>{$('load').textContent='❌ تعذر الاتصال'});
 $('go').onclick=async()=>{const t=$('t').value.trim(),b=$('b').value.trim(),msg=$('msg');
